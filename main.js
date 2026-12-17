@@ -105,7 +105,7 @@ const projects = [
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const roles = [
-  "Senior JavaScript Engineer",
+  "JavaScript Engineer",
   "React.js Developer",
   "Crypto Exchange Builder",
   "Angular Developer",

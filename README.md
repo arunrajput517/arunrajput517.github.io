@@ -1,6 +1,6 @@
 # Arun Thakur — Portfolio
 
-Static portfolio for Arun Thakur, Senior JavaScript Engineer.
+Static portfolio for Arun Thakur, JavaScript Engineer.
 
 The site is plain HTML, CSS, and JavaScript. It includes the project list, resume page, and downloadable resume PDF.
 
