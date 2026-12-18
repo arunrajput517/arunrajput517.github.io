@@ -205,13 +205,15 @@ function setupOrbs() {
 function setupCodeFloat() {
   const host = document.querySelector("#code-float");
   if (!host) return;
-  const words = ["</>", "{}", "React", "Angular", "Node.js", "WebSocket", "TypeScript"];
+  const words = ["</>", "{}", "React", "Angular", "Node.js", "WebSocket", "TypeScript", "=>", "async", "useMemo"];
   words.forEach((word, index) => {
     const item = document.createElement("span");
     item.textContent = word;
-    item.style.top = `${12 + ((index * 11) % 76)}%`;
-    item.style.left = `${8 + ((index * 13) % 84)}%`;
-    item.style.animationDelay = `${index * 0.4}s`;
+    item.style.top = `${8 + ((index * 9) % 82)}%`;
+    item.style.left = `${4 + ((index * 11) % 90)}%`;
+    item.style.animationDelay = `${index * 0.35}s`;
+    item.style.animationDuration = `${4.5 + (index % 4)}s`;
+    item.style.fontSize = `${0.75 + (index % 3) * 0.12}rem`;
     host.append(item);
   });
 }
@@ -224,33 +226,313 @@ function renderProjects(filter = "All") {
   const grid = document.querySelector("#project-grid");
   if (!grid) return;
 
-  grid.replaceChildren(
-    ...projects
-      .filter((project) => filter === "All" || project.category === filter)
-      .map((project) => {
-        const card = document.createElement("article");
-        card.className = "project-card";
-        card.innerHTML = `
-          <div class="project-top">
-            <div class="project-icon">${project.mark}</div>
-            <div>
-              <h3>${project.title}</h3>
-              <div class="category">${project.category}</div>
-            </div>
+  const cards = projects
+    .filter((project) => filter === "All" || project.category === filter)
+    .map((project, index) => {
+      const card = document.createElement("article");
+      card.className = "project-card tilt-card border-chase";
+      if (!reduceMotion) {
+        card.classList.add("is-entering");
+        card.style.animationDelay = `${Math.min(index, 8) * 0.07}s`;
+      }
+      card.innerHTML = `
+        <div class="project-top">
+          <div class="project-icon">${project.mark}</div>
+          <div>
+            <h3>${project.title}</h3>
+            <div class="category">${project.category}</div>
           </div>
-          <p>${project.desc}</p>
-          <h4>Key Features</h4>
-          <div class="chips">${chipList(project.features)}</div>
-          <h4>Technologies</h4>
-          <div class="chips">${chipList(project.tech)}</div>
-          <div class="project-actions">
-            <button type="button" class="btn btn-grad" data-project="${project.id}">View Details</button>
-            ${project.demo ? `<a class="btn btn-ghost" href="${project.demo}" rel="noopener noreferrer" target="_blank">Demo</a>` : ""}
-          </div>
-        `;
-        return card;
-      })
+        </div>
+        <p>${project.desc}</p>
+        <h4>Key Features</h4>
+        <div class="chips">${chipList(project.features)}</div>
+        <h4>Technologies</h4>
+        <div class="chips">${chipList(project.tech)}</div>
+        <div class="project-actions">
+          <button type="button" class="btn btn-grad" data-project="${project.id}">View Details</button>
+          ${project.demo ? `<a class="btn btn-ghost" href="${project.demo}" rel="noopener noreferrer" target="_blank">Demo</a>` : ""}
+        </div>
+      `;
+      return card;
+    });
+
+  grid.replaceChildren(...cards);
+  setupTilt(grid.querySelectorAll(".tilt-card"));
+}
+
+function scrambleText(node, finalText) {
+  const glyphs = "!<>-_\\/[]{}—=+*^?#________";
+  let frame = 0;
+  const total = Math.max(12, finalText.length * 2);
+
+  const tick = () => {
+    const progress = frame / total;
+    const settled = Math.floor(progress * finalText.length);
+    let output = "";
+    for (let i = 0; i < finalText.length; i += 1) {
+      if (i < settled) {
+        output += finalText[i];
+      } else if (finalText[i] === " ") {
+        output += " ";
+      } else {
+        output += glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+    }
+    node.textContent = output;
+    frame += 1;
+    if (frame <= total) {
+      window.requestAnimationFrame(tick);
+    } else {
+      node.textContent = finalText;
+    }
+  };
+
+  window.requestAnimationFrame(tick);
+}
+
+function setupReveal() {
+  const nodes = [...document.querySelectorAll(".reveal")];
+  if (!nodes.length) return;
+
+  if (reduceMotion) {
+    nodes.forEach((node) => node.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        const title = entry.target.querySelector(".decode-title") || (entry.target.classList.contains("decode-title") ? entry.target : null);
+        if (title && title.dataset.text && !title.dataset.decoded) {
+          title.dataset.decoded = "1";
+          scrambleText(title, title.dataset.text);
+        }
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
   );
+
+  nodes.forEach((node) => observer.observe(node));
+}
+
+function setupBoot() {
+  const screen = document.querySelector("#boot-screen");
+  const log = document.querySelector("#boot-log");
+  const bar = document.querySelector("#boot-bar");
+  if (!screen || !log || reduceMotion) {
+    document.body.classList.remove("is-booting");
+    document.querySelector("#hero")?.classList.add("hero-enter");
+    return;
+  }
+
+  const lines = [
+    "> boot portfolio.exe",
+    "> load profile: Arun Thakur",
+    "> mount stack: React.js · Angular · Node.js",
+    "> sync projects ............ ok",
+    "> render interface ......... ready",
+  ];
+
+  let index = 0;
+  const write = () => {
+    if (index < lines.length) {
+      log.textContent += `${lines[index]}\n`;
+      if (bar) bar.style.width = `${((index + 1) / lines.length) * 100}%`;
+      index += 1;
+      window.setTimeout(write, 280);
+      return;
+    }
+    window.setTimeout(() => {
+      document.body.classList.remove("is-booting");
+      document.querySelector("#hero")?.classList.add("hero-enter");
+      const title = document.querySelector(".glitch-title");
+      if (title) {
+        title.classList.add("is-glitching");
+        window.setTimeout(() => title.classList.remove("is-glitching"), 1200);
+      }
+    }, 350);
+  };
+
+  write();
+}
+
+function setupCursorTrail() {
+  if (reduceMotion) return;
+  const glow = document.querySelector("#cursor-glow");
+  const canvas = document.querySelector("#trail-canvas");
+  if (!(canvas instanceof HTMLCanvasElement)) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const points = [];
+  let width = 0;
+  let height = 0;
+  let mx = -999;
+  let my = -999;
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+  };
+
+  const draw = () => {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < points.length; i += 1) {
+      const point = points[i];
+      point.life -= 0.02;
+      point.y -= 0.35;
+      if (point.life <= 0) {
+        points.splice(i, 1);
+        i -= 1;
+        continue;
+      }
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(93, 206, 122, ${point.life * 0.55})`;
+      ctx.arc(point.x, point.y, point.size * point.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    window.requestAnimationFrame(draw);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      mx = event.clientX;
+      my = event.clientY;
+      if (glow) {
+        glow.style.opacity = "1";
+        glow.style.transform = `translate(${mx}px, ${my}px)`;
+      }
+      points.push({
+        x: mx + (Math.random() * 10 - 5),
+        y: my + (Math.random() * 10 - 5),
+        size: 2 + Math.random() * 3.5,
+        life: 1,
+      });
+      if (points.length > 48) points.splice(0, points.length - 48);
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "pointerleave",
+    () => {
+      if (glow) glow.style.opacity = "0";
+    },
+    { passive: true }
+  );
+
+  resize();
+  window.addEventListener("resize", resize);
+  draw();
+}
+
+function setupTilt(nodes) {
+  if (reduceMotion) return;
+  const cards = nodes || document.querySelectorAll(".tilt-card");
+  cards.forEach((card) => {
+    if (card.dataset.tiltBound) return;
+    card.dataset.tiltBound = "1";
+
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      const rotateY = (x - 0.5) * 16;
+      const rotateX = (0.5 - y) * 12;
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
+    });
+
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+    });
+  });
+}
+
+function setupCounters() {
+  const counters = [...document.querySelectorAll("[data-count]")];
+  if (!counters.length) return;
+
+  const animate = (node) => {
+    const target = Number(node.getAttribute("data-count") || "0");
+    const suffix = node.getAttribute("data-suffix") || "";
+    if (reduceMotion) {
+      node.textContent = `${target}${suffix}`;
+      return;
+    }
+    const duration = 1100;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - progress) ** 3;
+      node.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (progress < 1) window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  };
+
+  if (reduceMotion) {
+    counters.forEach(animate);
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        animate(entry.target);
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.5 }
+  );
+
+  counters.forEach((node) => observer.observe(node));
+}
+
+function setupMatrixRain() {
+  const host = document.querySelector("#matrix-rain");
+  if (!host || reduceMotion) return;
+  const streams = ["01", "<>", "{}", "λ", "=>", "||", "&&", "fn", "ui", "ws"];
+  for (let i = 0; i < 18; i += 1) {
+    const item = document.createElement("span");
+    item.textContent = Array.from({ length: 8 }, () => streams[i % streams.length]).join(" ");
+    item.style.left = `${(i * 5.5 + (i % 3)) % 100}%`;
+    item.style.animationDuration = `${7 + (i % 6)}s`;
+    item.style.animationDelay = `${(i % 8) * 0.45}s`;
+    host.append(item);
+  }
+}
+
+function setupGlitchLoop() {
+  const title = document.querySelector(".glitch-title");
+  if (!title || reduceMotion) return;
+  window.setInterval(() => {
+    title.classList.add("is-glitching");
+    window.setTimeout(() => title.classList.remove("is-glitching"), 450);
+  }, 6500);
+}
+
+function setupRipple() {
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".btn");
+    if (!(button instanceof HTMLElement) || reduceMotion) return;
+    const rect = button.getBoundingClientRect();
+    const ink = document.createElement("span");
+    ink.className = "ripple-ink";
+    const size = Math.max(rect.width, rect.height);
+    ink.style.width = `${size}px`;
+    ink.style.height = `${size}px`;
+    ink.style.left = `${event.clientX - rect.left - size / 2}px`;
+    ink.style.top = `${event.clientY - rect.top - size / 2}px`;
+    button.append(ink);
+    window.setTimeout(() => ink.remove(), 600);
+  });
 }
 
 function openProject(id) {
@@ -335,11 +617,19 @@ function setupCopyEmail() {
   });
 }
 
+setupBoot();
 setupTypewriter();
 setupNav();
 setupScroll();
 setupOrbs();
 setupCodeFloat();
+setupMatrixRain();
+setupCursorTrail();
 setupProjects();
+setupReveal();
+setupTilt();
+setupCounters();
+setupGlitchLoop();
+setupRipple();
 setupTabs();
 setupCopyEmail();

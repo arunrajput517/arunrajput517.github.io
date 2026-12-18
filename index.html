@@ -18,8 +18,14 @@
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body>
+  <body class="is-booting">
+    <div class="boot-screen" id="boot-screen" aria-hidden="true">
+      <pre class="boot-log" id="boot-log"></pre>
+      <div class="boot-bar"><span id="boot-bar"></span></div>
+    </div>
     <div class="scanlines" aria-hidden="true"></div>
+    <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+    <canvas class="trail-canvas" id="trail-canvas" aria-hidden="true"></canvas>
     <div class="scroll-progress" aria-hidden="true"><span id="scroll-bar"></span></div>
     <div class="orbs" aria-hidden="true">
       <span class="orb orb-purple" id="orb-a"></span>
@@ -27,6 +33,7 @@
       <span class="orb orb-pink" id="orb-c"></span>
     </div>
     <div class="code-float" id="code-float" aria-hidden="true"></div>
+    <div class="matrix-rain" id="matrix-rain" aria-hidden="true"></div>
 
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -58,7 +65,8 @@
           </div>
 
           <div class="hero-copy">
-            <h1>Arun Thakur</h1>
+            <p class="boot-tag" aria-hidden="true">system.ready</p>
+            <h1 class="glitch-title" data-text="Arun Thakur">Arun Thakur</h1>
             <p class="type-line">
               <span>I'm a</span>
               <span class="type-text" id="type-text">JavaScript Engineer</span>
@@ -77,58 +85,69 @@
           </div>
         </div>
 
+        <div class="tech-marquee" aria-hidden="true">
+          <div class="tech-track">
+            <span>React.js</span><span>Angular</span><span>Node.js</span><span>TypeScript</span>
+            <span>WebSockets</span><span>Next.js</span><span>Nest.js</span><span>MySQL</span>
+            <span>AWS EKS</span><span>Trading UI</span><span>Redux</span><span>Vite</span>
+            <span>React.js</span><span>Angular</span><span>Node.js</span><span>TypeScript</span>
+            <span>WebSockets</span><span>Next.js</span><span>Nest.js</span><span>MySQL</span>
+            <span>AWS EKS</span><span>Trading UI</span><span>Redux</span><span>Vite</span>
+          </div>
+        </div>
+
         <div class="tech-row">
-          <div>React.js</div>
-          <div>Angular</div>
-          <div>Node.js</div>
-          <div>TypeScript</div>
+          <div class="tilt-card">React.js</div>
+          <div class="tilt-card">Angular</div>
+          <div class="tilt-card">Node.js</div>
+          <div class="tilt-card">TypeScript</div>
         </div>
 
         <div class="stats">
-          <div><strong>8+</strong><span>Years experience</span></div>
-          <div><strong>11</strong><span>Public projects</span></div>
-          <div><strong>React.js</strong><span>Primary stack</span></div>
-          <div><strong>Mohali</strong><span>Antier Solutions</span></div>
+          <div class="tilt-card"><strong data-count="8" data-suffix="+">0+</strong><span>Years experience</span></div>
+          <div class="tilt-card"><strong data-count="11" data-suffix="">0</strong><span>Public projects</span></div>
+          <div class="tilt-card"><strong>React.js</strong><span>Primary stack</span></div>
+          <div class="tilt-card"><strong>Mohali</strong><span>Antier Solutions</span></div>
         </div>
       </section>
 
       <section id="skills" class="section">
-        <div class="section-head">
-          <h2>Skills &amp; Technologies</h2>
+        <div class="section-head reveal">
+          <h2 class="decode-title" data-text="Skills & Technologies">Skills &amp; Technologies</h2>
           <p>The working set behind the product screens.</p>
         </div>
-        <div class="skill-grid">
-          <article><span>JS</span><h3>JavaScript</h3></article>
-          <article><span>Re</span><h3>React.js</h3></article>
-          <article><span>Ng</span><h3>Angular</h3></article>
-          <article><span>Rx</span><h3>Redux / RTK</h3></article>
-          <article><span>Q</span><h3>RTK Query</h3></article>
-          <article><span>TS</span><h3>TypeScript</h3></article>
-          <article><span>Vt</span><h3>Vite</h3></article>
-          <article><span>Tw</span><h3>Tailwind CSS</h3></article>
-          <article><span>Nd</span><h3>Node.js</h3></article>
-          <article><span>WS</span><h3>WebSockets</h3></article>
-          <article><span>Px</span><h3>Performance</h3></article>
-          <article><span>Ts</span><h3>Testing</h3></article>
-          <article><span>Nx</span><h3>Next.js</h3></article>
-          <article><span>Ns</span><h3>Nest.js</h3></article>
-          <article><span>My</span><h3>MySQL</h3></article>
-          <article><span>EKS</span><h3>AWS EKS</h3></article>
+        <div class="skill-grid reveal-stagger">
+          <article class="reveal tilt-card border-chase"><span>JS</span><h3>JavaScript</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Re</span><h3>React.js</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Ng</span><h3>Angular</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Rx</span><h3>Redux / RTK</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Q</span><h3>RTK Query</h3></article>
+          <article class="reveal tilt-card border-chase"><span>TS</span><h3>TypeScript</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Vt</span><h3>Vite</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Tw</span><h3>Tailwind CSS</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Nd</span><h3>Node.js</h3></article>
+          <article class="reveal tilt-card border-chase"><span>WS</span><h3>WebSockets</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Px</span><h3>Performance</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Ts</span><h3>Testing</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Nx</span><h3>Next.js</h3></article>
+          <article class="reveal tilt-card border-chase"><span>Ns</span><h3>Nest.js</h3></article>
+          <article class="reveal tilt-card border-chase"><span>My</span><h3>MySQL</h3></article>
+          <article class="reveal tilt-card border-chase"><span>EKS</span><h3>AWS EKS</h3></article>
         </div>
 
-        <h3 class="subhead">Specialized areas</h3>
-        <div class="area-grid">
-          <article>
+        <h3 class="subhead reveal decode-title" data-text="Specialized areas">Specialized areas</h3>
+        <div class="area-grid reveal-stagger">
+          <article class="reveal tilt-card border-chase">
             <h4>Frontend development</h4>
             <p>Responsive product screens, state, and the interfaces people use while data is moving.</p>
             <div class="chips"><span>React.js</span><span>Angular</span><span>TypeScript</span><span>Tailwind CSS</span></div>
           </article>
-          <article>
+          <article class="reveal tilt-card border-chase">
             <h4>Application integration</h4>
             <p>REST APIs and WebSocket updates for live prices, orders, and balances.</p>
             <div class="chips"><span>Node.js</span><span>WebSockets</span><span>REST APIs</span></div>
           </article>
-          <article>
+          <article class="reveal tilt-card border-chase">
             <h4>Crypto and trading UI</h4>
             <p>Exchange, trading, and real-time product screens from the public project set.</p>
             <div class="chips"><span>Web3</span><span>Trading UI</span><span>Real-time data</span></div>
@@ -137,8 +156,8 @@
       </section>
 
       <section id="projects" class="section">
-        <div class="section-head">
-          <h2>Featured Projects</h2>
+        <div class="section-head reveal">
+          <h2 class="decode-title" data-text="Featured Projects">Featured Projects</h2>
           <p>Crypto, trading, and related product work.</p>
         </div>
         <div class="filters" role="toolbar" aria-label="Filter projects">
@@ -154,15 +173,15 @@
       </section>
 
       <section id="resume" class="section">
-        <div class="section-head">
-          <h2>Professional Resume</h2>
+        <div class="section-head reveal">
+          <h2 class="decode-title" data-text="Professional Resume">Professional Resume</h2>
           <p>Software Engineer at Antier Solutions Pvt. Ltd, with the confirmed dates below.</p>
         </div>
-        <div class="resume-actions">
+        <div class="resume-actions reveal">
           <a class="btn btn-grad" href="./assets/Arun_Thakur_Resume.pdf" download>Download resume</a>
           <a class="btn btn-ghost" href="./resume.html">View resume</a>
         </div>
-        <div class="resume-card">
+        <div class="resume-card reveal">
           <div class="resume-tabs" role="tablist" aria-label="Resume sections">
             <button type="button" class="tab is-active" role="tab" id="tab-experience" aria-controls="panel-experience" aria-selected="true">Experience</button>
             <button type="button" class="tab" role="tab" id="tab-education" aria-controls="panel-education" aria-selected="false">Education</button>
@@ -214,11 +233,11 @@
       </section>
 
       <section id="contact" class="section">
-        <div class="section-head">
-          <h2>Let's Connect</h2>
+        <div class="section-head reveal">
+          <h2 class="decode-title" data-text="Let's Connect">Let's Connect</h2>
           <p>Mohali, Punjab, India.</p>
         </div>
-        <div class="contact-card">
+        <div class="contact-card reveal">
           <h3>Get in touch</h3>
           <div class="contact-row">
             <span>Location</span>
@@ -244,7 +263,7 @@
             <a href="https://github.com/arunrajput517" rel="noopener noreferrer" target="_blank">github.com/arunrajput517</a>
           </div>
         </div>
-        <div class="contact-cta">
+        <div class="contact-cta reveal">
           <h3>Start a conversation</h3>
           <p>Email or LinkedIn is the direct way to reach me.</p>
           <div class="hero-actions">
